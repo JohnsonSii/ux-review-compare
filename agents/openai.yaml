@@ -1,0 +1,4 @@
+interface:
+  display_name: "UX 逐页视觉复核"
+  short_description: "将任意界面截图做成可叠图、查看差异、逐组批注和交换意见的离线审核稿"
+  default_prompt: "使用 $ux-review-compare 制作 UX 审核对比图和离线逐页复核报告。"

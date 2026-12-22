@@ -1,0 +1,155 @@
+{
+  "title": "日程逐页复核 · 示例",
+  "base": "示例 A",
+  "head": "示例 B",
+  "scope": "合成日程示例，核对不同标题长度、主题和可用空间下的布局。",
+  "verification": "使用本地静态样例渲染和 DOM 量测，未验证产品功能。",
+  "pages": [
+    {
+      "group": "日程",
+      "name": "今日安排",
+      "route": "/today",
+      "priority": true,
+      "headline": "时间列与新增按钮",
+      "why": "查找下一场会议时，视线要反复从标题跳到最右侧。右上角的新增按钮也偏小。",
+      "fix": "把时间放在每行开头，扩大新增按钮的点击范围。",
+      "look": "拖动分界线查看时间位置，再切换长标题检查换行。",
+      "scenes": [
+        {
+          "name": "日程列表",
+          "pairs": [
+            {
+              "dimensions": {
+                "内容": "简短",
+                "主题": "浅色"
+              },
+              "unit": "CSS px",
+              "method": "读取按钮及首条时间的 DOM 边界框。",
+              "before": "case-0-before.png",
+              "after": "case-0-after.png",
+              "evidence": [
+                [
+                  "新增按钮高度",
+                  28,
+                  44
+                ],
+                [
+                  "首条时间左边界",
+                  337.3,
+                  36
+                ]
+              ]
+            },
+            {
+              "dimensions": {
+                "内容": "简短",
+                "主题": "浅色"
+              },
+              "unit": "CSS px",
+              "method": "读取按钮及首条时间的 DOM 边界框。",
+              "before": "case-1-before.png",
+              "after": "case-1-after.png",
+              "evidence": [
+                [
+                  "新增按钮高度",
+                  28,
+                  44
+                ],
+                [
+                  "首条时间左边界",
+                  769.3,
+                  36
+                ]
+              ]
+            },
+            {
+              "dimensions": {
+                "内容": "简短",
+                "主题": "深色"
+              },
+              "unit": "CSS px",
+              "method": "读取按钮及首条时间的 DOM 边界框。",
+              "before": "case-2-before.png",
+              "after": "case-2-after.png",
+              "evidence": [
+                [
+                  "新增按钮高度",
+                  28,
+                  44
+                ],
+                [
+                  "首条时间左边界",
+                  337.3,
+                  36
+                ]
+              ]
+            },
+            {
+              "dimensions": {
+                "内容": "长标题",
+                "主题": "浅色"
+              },
+              "unit": "CSS px",
+              "method": "读取按钮及首条时间的 DOM 边界框。",
+              "before": "case-3-before.png",
+              "after": "case-3-after.png",
+              "evidence": [
+                [
+                  "新增按钮高度",
+                  28,
+                  44
+                ],
+                [
+                  "首条时间左边界",
+                  337.3,
+                  36
+                ]
+              ]
+            },
+            {
+              "dimensions": {
+                "内容": "长标题",
+                "主题": "浅色"
+              },
+              "unit": "CSS px",
+              "method": "读取按钮及首条时间的 DOM 边界框。",
+              "before": "case-4-before.png",
+              "after": "case-4-after.png",
+              "evidence": [
+                [
+                  "新增按钮高度",
+                  28,
+                  44
+                ],
+                [
+                  "首条时间左边界",
+                  437.3,
+                  36
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "回归",
+      "name": "今日安排 · 基准复查",
+      "headline": "同图对照",
+      "why": "演示完全相同的输入。",
+      "fix": "保留原图。",
+      "look": "变化像素应为零。",
+      "scenes": [
+        {
+          "name": "对照样本",
+          "pairs": [
+            {
+              "before": "case-0-after.png",
+              "after": "case-0-after.png"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
