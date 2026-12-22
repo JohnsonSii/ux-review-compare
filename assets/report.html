@@ -601,7 +601,8 @@
       }
       .shot {
         flex: 1 1 0;
-        max-width: var(--max);
+        /* 各模式共用预览列宽。长截图保留可读宽度，窄栏仍可继续收缩。 */
+        max-width: min(var(--max), max(240px, 34vh, 74vh * var(--ratio)));
         min-width: 0;
       }
       .shot figcaption {

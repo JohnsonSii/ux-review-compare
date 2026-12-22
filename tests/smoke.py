@@ -187,6 +187,66 @@ def check(browser):
     page.close()
 
 
+def check_preview_width(browser, data):
+    """用同一画面的普通和高分辨率截图验证适宽预览。"""
+    from copy import deepcopy
+    from PIL import Image
+
+    data = deepcopy(data)
+    pairs = data["pages"][0]["scenes"][0]["pairs"]
+    source = pairs[0]
+    pairs.clear()
+    sizes = [(786, 1704), (393, 852), (1920, 1080), (786, 5000)]
+    for w, h in sizes:
+        pair = {}
+        for key in ("before", "after"):
+            pair[key] = f"preview-{w}-{h}-{key}.png"
+            with Image.open(OUT / source[key]) as image:
+                image.resize((w, h)).save(OUT / pair[key])
+        pairs.append(pair)
+    (OUT / "preview.json").write_text(json.dumps(data))
+    subprocess.run(BUILD[:-2] + ["preview.json", "preview.html"], cwd=OUT, check=True)
+    page = browser.new_page(viewport=dict(width=1512, height=768))
+    page.goto((OUT / "preview.html").as_uri())
+    frames = page.locator("#canvas .frame")
+    first = frames.first.bounding_box()
+    assert 240 <= first["width"] <= 320 and first["height"] < 768, first
+    assert abs(first["width"] - page.locator(".scrub").bounding_box()["width"]) < 1
+    # 把对照工具栏滚到页头下方后，普通竖图应可完整查看。
+    page.evaluate("""() => {
+        const top = document.querySelector(".compare").getBoundingClientRect().top;
+        window.scrollBy(0, top - document.querySelector("#mast").offsetHeight);
+    }""")
+    for mode in ("side", "a", "b", "wipe"):
+        page.click(f'[data-mode="{mode}"]')
+        assert frames.count() == (2 if mode == "side" else 1)
+        for frame in frames.all():
+            box = frame.bounding_box()
+            assert abs(box["width"] - first["width"]) < 1
+            assert abs(box["height"] - box["width"] * 1704 / 786) < 1
+            assert box["y"] + box["height"] <= page.viewport_size["height"]
+        if mode == "side":
+            page.screenshot(path=OUT / "preview-side.png", animations="disabled")
+    page.evaluate("window.scrollTo(0, 0)")
+    page.click("#zoomBtn")
+    assert page.locator("#zoomImg").bounding_box()["width"] == 786
+    page.keyboard.press("Escape")
+    for w, h in sizes[1:]:
+        page.get_by_role("button", name=f"{w} × {h} px", exact=True).click()
+        box = frames.first.bounding_box()
+        if w > h:
+            assert abs(box["width"] - page.locator("#canvas .row").bounding_box()["width"]) < 1
+        elif h == 5000:
+            assert 240 <= box["width"] <= first["width"]
+        else:
+            assert abs(box["width"] - first["width"]) < 1
+    page.set_viewport_size(dict(width=375, height=812))
+    page.click('[data-mode="side"]')
+    assert frames.first.bounding_box()["width"] < 375 / 2
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.close()
+
+
 def check_custom(browser, data):
     # 任意维度、稀疏组合、旧版 platform、同尺寸多对图及长选项列表。
     page = browser.new_page(viewport=dict(width=320, height=700))
@@ -217,6 +277,7 @@ with sync_playwright() as pw:
     data = sample(browser)
     (OUT / "demo.json").write_text(json.dumps(data, ensure_ascii=False, indent=2))
     subprocess.run(BUILD, cwd=OUT, check=True)
+    check_preview_width(browser, data)
     check(browser)
     check_custom(browser, data)
     browser.close()

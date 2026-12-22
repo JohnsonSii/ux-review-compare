@@ -544,7 +544,9 @@ function drawFrame() {
     return (
       '<figure class="shot" style="--max:' +
       f.w +
-      'px"><figcaption>' +
+      "px;--ratio:" +
+      f.w / f.h +
+      '"><figcaption>' +
       caption +
       "</figcaption>" +
       slider +
